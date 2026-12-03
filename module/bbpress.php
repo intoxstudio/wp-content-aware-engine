@@ -86,10 +86,12 @@ class WPCAModule_bbpress extends WPCAModule_author
      */
     public function add_forum_dependency($where)
     {
-        if (is_singular(['topic','reply'])) {
+        $wp_query = wpca_main_query();
+        if ($wp_query->is_singular(['topic','reply'])) {
+            $post = wpca_main_post();
             $data = [
-                get_post_type(),
-                get_the_ID(),
+                $post->post_type,
+                $post->ID,
                 'forum'
             ];
             $data[] = bbp_get_forum_id();

@@ -95,6 +95,7 @@ if (!class_exists('WPCACore')) {
          */
         public static function init()
         {
+            require_once WPCA_PATH . 'helpers.php';
             spl_autoload_register([__CLASS__,'_autoload_class_files']);
 
             if (is_admin()) {
@@ -145,6 +146,7 @@ if (!class_exists('WPCACore')) {
                 [__CLASS__,'cache_condition_types'],
                 999
             );
+
         }
 
         /**
@@ -383,9 +385,10 @@ GROUP BY p.post_type, m.meta_key
          */
         public static function get_conditions($post_type)
         {
-            global $wpdb, $wp_query, $post;
+            global $wpdb, $post;
+            $main_wp_query = wpca_main_query();
 
-            if (!self::types()->has($post_type) || (!$wp_query->query && !$post) || is_admin()) {
+            if (!self::types()->has($post_type) || (!$main_wp_query->query && !$post) || is_admin()) {
                 return [];
             }
 
@@ -470,7 +473,7 @@ GROUP BY p.post_type, m.meta_key
                 $where2 = [];
                 $where2[] = "p.post_type = '" . self::TYPE_CONDITION_GROUP . "'";
                 $where2[] = "p.post_status IN ('" . implode("','", $post_status) . "')";
-                $where2[] = 'p.menu_order ' . (is_archive() || is_home() ? '>=' : '<=') . ' 1';
+                $where2[] = 'p.menu_order ' . ($main_wp_query->is_archive() || $main_wp_query->is_home() ? '>=' : '<=') . ' 1';
 
                 foreach ($joins as $i => $join) {
                     if ($i == $joins_max) {

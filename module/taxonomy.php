@@ -98,18 +98,20 @@ class WPCAModule_taxonomy extends WPCAModule_Base
             return $this->post_taxonomies;
         }
 
+        $wp_query = wpca_main_query();
         $this->post_taxonomies[] = self::VALUE_HAS_TERMS;
 
-        if (is_singular()) {
+        if ($wp_query->is_singular()) {
+            $post = wpca_main_post();
             $tax = $this->_get_taxonomies();
             // Check if content has any taxonomies supported
-            foreach (get_object_taxonomies(get_post_type()) as $taxonomy) {
+            foreach (get_object_taxonomies($post->post_type) as $taxonomy) {
                 //Only want taxonomies selectable in admin
                 if (isset($tax[$taxonomy])) {
                     //Check term caches, Core most likely used it
-                    $terms = get_object_term_cache(get_the_ID(), $taxonomy);
+                    $terms = get_object_term_cache($post->ID, $taxonomy);
                     if ($terms === false) {
-                        $terms = wp_get_object_terms(get_the_ID(), $taxonomy);
+                        $terms = wp_get_object_terms($post->ID, $taxonomy);
                     }
                     if ($terms) {
                         $this->post_taxonomies[] = $taxonomy;
@@ -117,8 +119,8 @@ class WPCAModule_taxonomy extends WPCAModule_Base
                     }
                 }
             }
-        } elseif (is_tax() || is_category() || is_tag()) {
-            $term = get_queried_object();
+        } elseif ($wp_query->is_tax() || $wp_query->is_category() || $wp_query->is_tag()) {
+            $term = $wp_query->get_queried_object();
             if($term instanceof WP_Term) {
                 $this->post_taxonomies[] = $term->taxonomy;
                 $this->post_terms[] = $term;
@@ -137,7 +139,7 @@ class WPCAModule_taxonomy extends WPCAModule_Base
         if ($in_context) {
             $post_terms_by_tax = [];
             //@todo archive pages should be migrated to use AND as well, keep OR for now
-            $legacy_use_or = is_archive();
+            $legacy_use_or = wpca_main_query()->is_archive();
             foreach ($this->post_terms as $term) {
                 $post_terms_by_tax[$term->taxonomy][$term->term_taxonomy_id] = $term->term_taxonomy_id;
             }

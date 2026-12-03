@@ -33,7 +33,8 @@ class WPCAModule_author extends WPCAModule_Base
      */
     public function in_context()
     {
-        return (is_singular() && !is_front_page()) || is_author();
+        $wp_query = wpca_main_query();
+        return ($wp_query->is_singular() && !$wp_query->is_front_page()) || $wp_query->is_author();
     }
 
     /**
@@ -41,10 +42,10 @@ class WPCAModule_author extends WPCAModule_Base
      */
     public function get_context_data()
     {
-        global $post;
+        $wp_query = wpca_main_query();
         return [
             $this->id,
-            (string)(is_singular() ? $post->post_author : get_query_var('author'))
+            (string)($wp_query->is_singular() ? wpca_main_post()->post_author : $wp_query->get('author'))
         ];
     }
 

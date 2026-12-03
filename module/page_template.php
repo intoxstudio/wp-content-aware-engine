@@ -39,8 +39,13 @@ class WPCAModule_page_template extends WPCAModule_Base
      */
     public function in_context()
     {
-        if (is_singular() && !('page' == get_option('show_on_front') && get_option('page_on_front') == get_the_ID())) {
-            $template = get_post_meta(get_the_ID(), '_wp_page_template', true);
+        $wp_query = wpca_main_query();
+        if ($wp_query->is_singular()) {
+            $post = wpca_main_post();
+            if ('page' == get_option('show_on_front') && get_option('page_on_front') == $post->ID) {
+                return false;
+            }
+            $template = get_post_meta($post->ID, '_wp_page_template', true);
             return ($template && $template != 'default');
         }
         return false;
@@ -53,7 +58,7 @@ class WPCAModule_page_template extends WPCAModule_Base
     {
         return [
             $this->id,
-            get_post_meta(get_the_ID(), '_wp_page_template', true)
+            get_post_meta(wpca_main_post()->ID, '_wp_page_template', true)
         ];
     }
 

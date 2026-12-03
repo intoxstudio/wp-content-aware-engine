@@ -70,7 +70,8 @@ class WPCAModule_static extends WPCAModule_Base
      */
     public function in_context()
     {
-        return is_front_page() || is_search() || is_404();
+        $wp_query = wpca_main_query();
+        return $wp_query->is_front_page() || $wp_query->is_search() || $wp_query->is_404();
     }
 
     /**
@@ -78,9 +79,10 @@ class WPCAModule_static extends WPCAModule_Base
      */
     public function get_context_data()
     {
-        if (is_front_page()) {
+        $wp_query = wpca_main_query();
+        if ($wp_query->is_front_page()) {
             $val = 'front-page';
-        } elseif (is_search()) {
+        } elseif ($wp_query->is_search()) {
             $val = 'search';
         } else {
             $val = '404';

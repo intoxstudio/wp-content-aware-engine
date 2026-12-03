@@ -34,7 +34,7 @@ class WPCAModule_date extends WPCAModule_Base
      */
     public function in_context()
     {
-        return is_date();
+        return wpca_main_query()->is_date();
     }
 
     /**

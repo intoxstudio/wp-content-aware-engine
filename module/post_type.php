@@ -257,7 +257,8 @@ class WPCAModule_post_type extends WPCAModule_Base
      */
     public function in_context()
     {
-        return ((is_singular() || is_home()) && !is_front_page()) || is_post_type_archive();
+        $wp_query = wpca_main_query();
+        return (($wp_query->is_singular() || $wp_query->is_home()) && !$wp_query->is_front_page()) || $wp_query->is_post_type_archive();
     }
 
     /**
@@ -265,15 +266,17 @@ class WPCAModule_post_type extends WPCAModule_Base
      */
     public function get_context_data()
     {
-        if (is_singular()) {
+        $wp_query = wpca_main_query();
+        if ($wp_query->is_singular()) {
+            $post = wpca_main_post();
             return [
-                get_post_type(),
-                get_queried_object_id()
+                $post->post_type,
+                $post->ID
             ];
         }
 
         // Home has post as default post type
-        $post_type = get_query_var('post_type');
+        $post_type = $wp_query->get('post_type');
         if (is_array($post_type)) {
             $post_type = reset($post_type);
         } elseif (!$post_type) {
